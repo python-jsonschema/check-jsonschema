@@ -10,6 +10,8 @@ Unreleased
 
 .. vendor-insert-here
 
+- Update vendored schemas: renovate (2026-11-29)
+
 0.40.0
 ------
 
