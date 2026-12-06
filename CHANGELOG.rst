@@ -10,6 +10,9 @@ Unreleased
 
 .. vendor-insert-here
 
+- Update vendored schemas: github-actions, github-discussion, github-funding, gitlab-ci,
+  mergify, renovate (2026-12-06)
+
 0.40.0
 ------
 

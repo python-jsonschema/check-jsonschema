@@ -1,9 +1,10 @@
 {
   "$id": "https://docs.renovatebot.com/renovate-schema.json",
-  "title": "JSON schema for Renovate 45.3.2 config files (https://renovatebot.com/)",
+  "title": "JSON schema for Renovate 45.16.1 config files (https://renovatebot.com/)",
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "x-renovate-version": "45.3.2",
+  "x-renovate-version": "45.16.1",
   "allowComments": true,
+  "allowTrailingCommas": true,
   "type": "object",
   "definitions": {
     "abandonmentThreshold": {
@@ -8513,6 +8514,17 @@
         "managerFilePatterns": [
           "/(^|/)bun\\.lockb?$/",
           "/(^|/)package\\.json$/"
+        ],
+        "packageRules": [
+          {
+            "matchDepTypes": [
+              "/^bun\\.catalog\\./"
+            ],
+            "matchUpdateTypes": [
+              "replacement"
+            ],
+            "enabled": false
+          }
         ],
         "digest": {
           "prBodyDefinitions": {
@@ -52612,7 +52624,8 @@
       "type": "object",
       "default": {
         "managerFilePatterns": [
-          "/(^|/)Puppetfile$/"
+          "/(^|/)Puppetfile$/",
+          "/(^|/)metadata\\.json$/"
         ]
       },
       "$ref": "#",
