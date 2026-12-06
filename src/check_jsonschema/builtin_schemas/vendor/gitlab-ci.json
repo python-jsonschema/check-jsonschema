@@ -393,7 +393,7 @@
             },
             "lsif": {
               "$ref": "#/definitions/string_file_list",
-              "description": "Path to file or list of files containing code intelligence (Language Server Index Format)."
+              "description": "Deprecated in 19.7: Path to file or list of files containing code intelligence (Language Server Index Format)."
             },
             "sast": {
               "$ref": "#/definitions/string_file_list",
@@ -2145,14 +2145,24 @@
     },
     "cache": {
       "markdownDescription": "Use `cache` to specify a list of files and directories to cache between jobs. You can only use paths that are in the local working copy. [Learn More](https://docs.gitlab.com/ci/yaml/#cache)",
-      "oneOf": [
+      "anyOf": [
         {
           "$ref": "#/definitions/cache_item"
         },
         {
+          "$ref": "#/definitions/!reference"
+        },
+        {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/cache_item"
+            "anyOf": [
+              {
+                "$ref": "#/definitions/cache_item"
+              },
+              {
+                "$ref": "#/definitions/!reference"
+              }
+            ]
           }
         }
       ]
