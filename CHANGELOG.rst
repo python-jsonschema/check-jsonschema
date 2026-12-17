@@ -8,6 +8,9 @@ CHANGELOG
 Unreleased
 ----------
 
+- File extensions are matched case-insensitively, so ``config.YAML`` is parsed as
+  YAML rather than falling back to the JSON parser and failing.
+
 .. vendor-insert-here
 
 0.40.0

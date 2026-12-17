@@ -26,6 +26,10 @@ def path_to_type(path: str | pathlib.Path, *, default_type: str = "json") -> str
     else:
         ext = path.suffix.lstrip(".")
 
+    # file extensions are case-insensitive: a ``config.YAML`` written on a
+    # case-insensitive filesystem is YAML, not something to fall back on JSON for
+    ext = ext.lower()
+
     if ext in _EXTENSION_MAP:
         return _EXTENSION_MAP[ext]
 
