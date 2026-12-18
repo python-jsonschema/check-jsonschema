@@ -61,7 +61,7 @@ def _get_request(
     r: requests.Response | None = None
     for _attempt in range(num_retries + 1):
         try:
-            r = requests.get(file_url, stream=True)
+            r = requests.get(file_url, stream=True, timeout=30)
         except requests.RequestException as e:
             if _attempt == num_retries:
                 raise FailedDownloadError("encountered error during download") from e

@@ -8,6 +8,9 @@ CHANGELOG
 Unreleased
 ----------
 
+- Remote schema downloads now time out after 30 seconds instead of hanging
+  indefinitely on a stalled connection. (:issue:`760`)
+
 .. vendor-insert-here
 
 0.40.0

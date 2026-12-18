@@ -222,6 +222,23 @@ def test_cachedownloader_fails_after_many_errors(
     assert not f.exists()
 
 
+def test_download_times_out_instead_of_hanging(monkeypatch):
+    timeouts = []
+
+    def fake_get(url, **kwargs):
+        timeouts.append(kwargs.get("timeout"))
+        raise requests.Timeout("stalled")
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    cd = CacheDownloader("downloads", disable_cache=True).bind(DEFAULT_RESPONSE_URL)
+    with pytest.raises(FailedDownloadError):
+        with cd.open():
+            pass
+    # every attempt must set a timeout, so a stalled connection raises
+    # (and is retried) instead of blocking forever
+    assert timeouts == [30, 30, 30]
+
+
 @pytest.mark.parametrize("disable_cache", (True, False))
 def test_cachedownloader_retries_on_bad_data(get_download_cache_loc, disable_cache):
     responses.add(
