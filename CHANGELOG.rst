@@ -10,6 +10,10 @@ Unreleased
 
 .. vendor-insert-here
 
+- Update vendored schemas: bitbucket-pipelines, codecov, github-actions,
+  github-discussion, github-funding, github-issue-forms, gitlab-ci, mergify, renovate,
+  snapcraft (2026-12-20)
+
 0.40.0
 ------
 
