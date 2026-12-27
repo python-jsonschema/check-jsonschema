@@ -14,6 +14,9 @@
             },
             {
               "type": "number"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": "auto"
@@ -26,6 +29,9 @@
             },
             {
               "type": "number"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": "0%"
@@ -36,7 +42,7 @@
           "deprecated": true
         },
         "flags": {
-          "type": "array",
+          "type": ["array", "null"],
           "default": []
         },
         "paths": {
@@ -46,12 +52,15 @@
             },
             {
               "type": "string"
+            },
+            {
+              "type": "null"
             }
           ],
           "default": []
         },
         "branches": {
-          "type": "array",
+          "type": ["array", "null"],
           "default": []
         },
         "if_not_found": {
@@ -163,6 +172,136 @@
           }
         }
       }
+    },
+    "managementStatus": {
+      "$comment": "See https://docs.codecov.com/docs/flags#two-approaches-to-flag-management and https://docs.codecov.com/docs/components",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/definitions/default"
+        }
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["project", "patch", "changes"]
+        },
+        "name_prefix": {
+          "type": "string",
+          "pattern": "^[\\w\\-.]+$"
+        },
+        "carryforward_behavior": {
+          "type": "string",
+          "enum": ["include", "exclude", "pass"]
+        }
+      }
+    },
+    "flagRule": {
+      "type": "object",
+      "properties": {
+        "statuses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/managementStatus"
+          }
+        },
+        "carryforward": {
+          "type": "boolean"
+        },
+        "carryforward_mode": {
+          "type": "string",
+          "enum": ["all", "labels"]
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "after_n_builds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "componentRule": {
+      "type": "object",
+      "properties": {
+        "statuses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/managementStatus"
+          }
+        },
+        "flag_regexes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "switch": {
+      "$comment": "Codecov reads its file as YAML 1.1, where unquoted yes, no and off are booleans. YAML 1.2 parsers read them as strings.",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "enum": ["yes", "no", "off"]
+        }
+      ]
+    },
+    "branches": {
+      "type": ["array", "null"],
+      "items": {
+        "type": ["string", "null"]
+      }
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/default"
+        },
+        {
+          "$ref": "#/definitions/switch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "statusGroup": {
+      "$comment": "Either a switch, or a map of status names to their options.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/definitions/status"
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/status"
+          }
+        },
+        {
+          "$ref": "#/definitions/switch"
+        }
+      ]
     }
   },
   "description": "Schema for codecov.yml files.",
@@ -214,7 +353,7 @@
           "type": "boolean"
         },
         "require_ci_to_pass": {
-          "type": "boolean"
+          "$ref": "#/definitions/switch"
         },
         "allow_pseudo_compare": {
           "type": "boolean"
@@ -240,7 +379,7 @@
               "type": "integer"
             },
             "wait_for_ci": {
-              "type": "boolean"
+              "$ref": "#/definitions/switch"
             }
           }
         },
@@ -546,31 +685,7 @@
                   "type": "object"
                 },
                 "project": {
-                  "type": "object",
-                  "properties": {
-                    "default": {
-                      "anyOf": [
-                        {
-                          "type": "boolean"
-                        },
-                        {
-                          "$ref": "#/definitions/default",
-                          "type": "object"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": {
-                    "anyOf": [
-                      {
-                        "type": "boolean"
-                      },
-                      {
-                        "$ref": "#/definitions/default",
-                        "type": "object"
-                      }
-                    ]
-                  }
+                  "$ref": "#/definitions/statusGroup"
                 },
                 "patch": {
                   "anyOf": [
@@ -580,7 +695,7 @@
                     },
                     {
                       "type": "string",
-                      "enum": ["off"]
+                      "enum": ["yes", "no", "off"]
                     },
                     {
                       "type": "boolean"
@@ -588,15 +703,7 @@
                   ]
                 },
                 "changes": {
-                  "$ref": "#/definitions/default",
-                  "anyOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
+                  "$ref": "#/definitions/statusGroup"
                 }
               }
             }
@@ -635,6 +742,62 @@
         }
       ]
     },
+    "flag_management": {
+      "description": "Default and per-flag rules for flags. See https://docs.codecov.com/docs/flags#two-approaches-to-flag-management for details.",
+      "type": "object",
+      "properties": {
+        "default_rules": {
+          "$ref": "#/definitions/flagRule"
+        },
+        "individual_flags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/definitions/flagRule"
+              }
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            }
+          }
+        }
+      }
+    },
+    "component_management": {
+      "description": "Components and their status checks. See https://docs.codecov.com/docs/components for details.",
+      "type": "object",
+      "properties": {
+        "default_rules": {
+          "$ref": "#/definitions/componentRule"
+        },
+        "individual_components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/definitions/componentRule"
+              }
+            ],
+            "required": ["component_id"],
+            "properties": {
+              "component_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "comment": {
       "description": "Pull request comments. See https://docs.codecov.io/docs/pull-request-comments for details.",
       "oneOf": [
@@ -645,7 +808,16 @@
               "$ref": "#/definitions/layout"
             },
             "require_changes": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/switch"
+                },
+                {
+                  "type": "string",
+                  "description": "One or more requirements joined with AND / OR",
+                  "pattern": "^(any_change|coverage_drop|uncovered_patch)(\\s+(AND|OR|and|or)\\s+(any_change|coverage_drop|uncovered_patch))*$"
+                }
+              ]
             },
             "require_base": {
               "type": "boolean"
@@ -654,22 +826,19 @@
               "type": "boolean"
             },
             "branches": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "$ref": "#/definitions/branches"
             },
             "behavior": {
               "enum": ["default", "once", "new", "spammy"]
             },
             "flags": {
-              "type": "array",
+              "type": ["array", "null"],
               "items": {
-                "$ref": "#/definitions/flag"
+                "type": "string"
               }
             },
             "paths": {
-              "type": "array",
+              "type": ["array", "null"],
               "items": {
                 "type": "string"
               }
@@ -677,7 +846,7 @@
           }
         },
         {
-          "const": false
+          "$ref": "#/definitions/switch"
         }
       ]
     },
